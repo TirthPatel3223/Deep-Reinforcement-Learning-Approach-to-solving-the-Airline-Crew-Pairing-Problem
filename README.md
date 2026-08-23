@@ -4,6 +4,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-ee4c2c)
 ![Tests](https://img.shields.io/badge/tests-84%20passing-brightgreen)
 ![Status](https://img.shields.io/badge/status-research%20code-lightgrey)
+[![Live demo](https://img.shields.io/badge/live%20demo-github.io-2a78d6)](https://tirthpatel3223.github.io/Deep-Reinforcement-Learning-Approach-to-solving-the-Airline-Crew-Pairing-Problem/)
 
 A transformer-based Deep Q-Network that **constructs airline crew pairings over a 31-day
 month**, one flight leg at a time, on real GERAD/Quesnel benchmark instances. Every
@@ -13,6 +14,9 @@ mask, so the agent is **feasible by construction**: it cannot emit an illegal sc
 reward is multi-objective (coverage, credit cost, schedule robustness, crew preferences),
 and a single policy is trained to **generalize across perturbed instances** rather than being
 re-solved per schedule.
+
+**[Watch it solve a month, step by step](https://tirthpatel3223.github.io/Deep-Reinforcement-Learning-Approach-to-solving-the-Airline-Crew-Pairing-Problem/)** — an interactive demo of two
+recorded searches and the training runs behind the numbers below.
 
 <p align="center">
   <img src="docs/img/solution-cockpit.png" width="620" alt="Constructed cockpit-crew solution over the instance1 network: three crew bases (squares) and 23 outstations (dots), with each colored edge a flown connection.">
@@ -32,7 +36,7 @@ instance. Squares are crew bases, dots are outstations, each edge is a flown con
 - [6. Getting started](#6-getting-started)
 - [7. Usage](#7-usage)
 - [8. Configuration](#8-configuration)
-- [9. Live dashboard](#9-live-dashboard)
+- [9. Visualization: demo site and live dashboard](#9-visualization-demo-site-and-live-dashboard)
 - [10. Testing](#10-testing)
 - [11. Reproducibility notes](#11-reproducibility-notes)
 - [12. Limitations and roadmap](#12-limitations-and-roadmap)
@@ -95,7 +99,8 @@ The technical contributions of this repository:
 5. **Deadheads as first-class actions** — crew riding as passengers to reposition, at half credit,
    with a per-pairing budget and a hop-bounded reachability guard.
 6. **Q-guided inference-time search** (beam and anytime best-first) that reuses the trained value
-   network as a heuristic, plus a **live dashboard** that animates the construction leg by leg.
+   network as a heuristic, plus a **live dashboard** for training and a **published demo site**
+   that animates a recorded solve leg by leg.
 
 ## 3. Method
 
@@ -309,11 +314,14 @@ crew_rl/
 ├── search.py               Q-guided beam and anytime best-first search
 ├── utils.py                Config loading, seeding, device selection, JSONL event log
 │
-├── viz/dashboard/          Live training and replay dashboard
-│   ├── server.py             FastAPI server (tails the event log, serves a solve endpoint)
-│   ├── replay.py             Event-log parsing helpers
-│   ├── export.py             Headless PNG/GIF/MP4 export
-│   └── static/               Browser client (vanilla JS, no build step)
+├── viz/
+│   ├── build_site.py         Bakes selected runs into the demo site's data bundle
+│   ├── site/                 The deployable demo site: static HTML/CSS/JS + recordings
+│   └── dashboard/            Local live training and replay dashboard
+│       ├── server.py           FastAPI server (tails the event log, runs local solves)
+│       ├── replay.py           Event-log parsing helpers
+│       ├── export.py           Headless PNG/GIF/MP4 export
+│       └── static/             Browser client (vanilla JS, no build step)
 │
 ├── tests/                  pytest suite (84 tests)
 ├── docs/                   Codebase guide, paper notes, MDP design, assumptions, results
@@ -396,6 +404,9 @@ python train.py --resume runs/my-cockpit        # continue a run (not while it i
 python -m viz.dashboard.server --port 8000      # then open http://127.0.0.1:8000
 tensorboard --logdir runs                       # or TensorBoard
 
+# Rebuild the public demo site's recordings from runs/ (see section 9)
+python -m viz.build_site
+
 # Evaluate the best checkpoint on the held-out split and compare to the reference solution
 python evaluate.py --checkpoint runs/my-cockpit/best.pt
 python evaluate.py --checkpoint runs/my-cockpit/best.pt --beam 8 --branch 4
@@ -429,20 +440,65 @@ Ablations are therefore pure config edits: flip `robustness.enabled` off, or set
 `use_delay_prediction: true` to switch the robustness term from the static critical-connection
 penalty to the paper's delay-aware NCC formulation.
 
-## 9. Live dashboard
+## 9. Visualization: demo site and live dashboard
 
-`python -m viz.dashboard.server` serves a zero-build vanilla-JS client that reads the trainer's
-JSONL event stream by byte offset, so rendering never blocks training.
+There are two front ends over the same rendering code. They differ in where the data comes from.
 
-- **Live mode** tails the newest run: the airport network graph animates as pairings are built,
-  alongside coverage (train versus eval), episode reward, reward components, loss and epsilon
-  charts, per-base credit gauges, and counters for pairings, short and critical connections,
-  NCCs, strands and deadheads.
-- **Replay mode** scrubs any dumped episode step by step, with the per-step reward breakdown.
-- **Click any connection** to see the flight (route, times, block time), which pairing operates it,
-  how it joined (short, sit or layover), and any deadhead riders.
-- **New instance and solve** generates a fresh unseen instance and solves it live in the browser
-  with greedy, beam or best-first search.
+### The public demo site (`viz/site/`) — deployed, no backend
+
+**[https://tirthpatel3223.github.io/Deep-Reinforcement-Learning-Approach-to-solving-the-Airline-Crew-Pairing-Problem/](https://tirthpatel3223.github.io/Deep-Reinforcement-Learning-Approach-to-solving-the-Airline-Crew-Pairing-Problem/)**
+
+A single static page: HTML, CSS, one JavaScript file, and pre-recorded JSON. It makes no API
+calls, runs no model in the browser, and never contacts a training machine — everything it shows
+was recorded offline and baked in. Four recordings ship with it:
+
+| Recording | What it is |
+|---|---|
+| Cockpit crew, beam search | A recorded solve of an unseen instance, 883 decisions, final coverage 0.664 |
+| Cabin crew, best-first search | A recorded solve of an unseen instance, 936 decisions, final coverage 0.687 |
+| Cockpit policy, 500 episodes | The training run behind the cockpit numbers, with its best and final episode traces |
+| Cabin policy, 500 episodes | The same for the cabin policy |
+
+A solve recording starts playing on load and can be paused, scrubbed, stepped with the arrow
+keys, or skipped to the finished solution. As it plays, the panels show the agent's top actions
+by Q-value at that step, the running counters, per-base credit, and the reward breakdown of the
+step just taken. Clicking any connection in the network opens the flight: route, times, block
+time, the pairing that operates it, how it joined, and any deadhead riders. Training recordings
+swap the decision panel for the coverage, reward, reward-component and loss/epsilon charts.
+
+**Rebuilding and redeploying.** Recordings come from `demo.py` runs under `runs/`:
+
+```bash
+python demo.py --checkpoint runs/my-cockpit/best.pt --seed 9078 --search beam --delay 0
+python -m viz.build_site        # rebuilds viz/site/data/*.json from the runs named in SHOWS
+git add viz/site && git commit -m "chore: refresh demo recordings" && git push
+```
+
+Pick which runs ship by editing `SHOWS` at the top of [`viz/build_site.py`](viz/build_site.py).
+The bundle drops the local checkpoint path, keeps only the counters the page renders, and rounds
+floats; the four recordings total about 2.5 MB on disk and roughly 190 KB over the wire once the
+host gzips them. Pushing to `main` with changes under `viz/site/` triggers
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml), which publishes the folder to
+GitHub Pages. Because the site is plain static files, any other static host (Netlify, Vercel,
+Cloudflare Pages, S3) works the same way: serve `viz/site/` as the document root.
+
+### The local dashboard (`viz/dashboard/`) — for your own training
+
+```bash
+python -m viz.dashboard.server --port 8000        # http://127.0.0.1:8000
+```
+
+A FastAPI server that tails the trainer's JSONL event stream by byte offset, so rendering never
+blocks training. This one is **not** deployable and is not meant to be: it reads your `runs/`
+directory and can launch a solve as a local subprocess.
+
+- **Live mode** tails the newest run while it trains: the network graph animates as pairings are
+  built, alongside the coverage, reward, reward-component and loss/epsilon charts, credit gauges,
+  and episode counters.
+- **Replay mode** scrubs any dumped episode step by step with per-step reward breakdowns.
+- **New instance and solve** generates a fresh unseen instance and solves it with greedy, beam or
+  best-first search, streaming the decisions live. This is the feature that needs a checkpoint and
+  a local Python process, and it is exactly what the deployed site replaces with recordings.
 - `viz/dashboard/export.py` renders the same graph headlessly to PNG, GIF or MP4 for papers and
   slides.
 

@@ -113,14 +113,19 @@ crew_rl/
 ├── search.py              Q-guided beam search (better inference than greedy)
 ├── utils.py               Config loading, seeding, device pick, JSONL event log
 │
-├── viz/dashboard/         Live training + replay dashboard
-│   ├── server.py            FastAPI server (tails the event log)
-│   ├── replay.py            Event-log parsing helpers
-│   ├── export.py            Headless PNG/GIF/MP4 export for the paper
-│   └── static/              Browser client (vanilla JS, no build step)
-│       ├── index.html
-│       ├── app.js
-│       └── style.css
+├── viz/                   Visualization
+│   ├── build_site.py        Bakes selected runs into viz/site/data/*.json
+│   ├── site/                Deployable static demo site (no backend; see §5.7)
+│   │   ├── index.html  app.js  style.css
+│   │   └── data/            Committed recordings served by GitHub Pages
+│   └── dashboard/           Local live training + replay dashboard
+│       ├── server.py          FastAPI server (tails the event log)
+│       ├── replay.py          Event-log parsing helpers
+│       ├── export.py          Headless PNG/GIF/MP4 export for the paper
+│       └── static/            Browser client (vanilla JS, no build step)
+│           ├── index.html
+│           ├── app.js
+│           └── style.css
 │
 ├── scripts/
 │   └── build_generators.sh  Compile the original C++ generators (optional)
@@ -372,7 +377,26 @@ into `runs/<run>/config/`. Full knob-by-knob table in §6.
   **Replay** mode scrubs any dumped episode step by step with per-step reward
   breakdowns.
 
-### 5.7 `tests/` — see §8.
+### 5.7 `viz/site/` + `viz/build_site.py` — the published demo
+
+The dashboard in §5.6 reads your `runs/` directory and can start a solve as a local
+subprocess, so it cannot be deployed. `viz/site/` is the public face instead: the
+same rendering code over **pre-recorded JSON**, with no API calls and no model in
+the browser.
+
+- **`build_site.py`** — reads the runs named in its `SHOWS` list and writes one
+  JSON per recording plus a `manifest.json` into `viz/site/data/`. Solve
+  recordings keep every decision (the agent's top actions and their Q-values) and
+  a sparse counter snapshot per step; training recordings keep the metric
+  timelines plus the best and final episode traces. The local checkpoint path is
+  dropped and floats are rounded — about 2.5 MB for four recordings.
+- **`site/app.js`** — one client for both recording kinds: playback with
+  scrub/step/skip, the network graph, the decision panel (solve) or the training
+  charts, running counters, credit gauges and click-a-connection flight details.
+- **Deploy** — `.github/workflows/pages.yml` publishes `viz/site/` to GitHub Pages
+  on any push to `main` that touches it. Any static host works equally well.
+
+### 5.8 `tests/` — see §8.
 
 ## 6. Configuration reference
 
