@@ -446,6 +446,12 @@ JSONL event stream by byte offset, so rendering never blocks training.
 - `viz/dashboard/export.py` renders the same graph headlessly to PNG, GIF or MP4 for papers and
   slides.
 
+<p align="center">
+  <img src="docs/img/construction-cockpit.gif" width="520" alt="Animated export of the cockpit policy constructing a month of pairings, connection by connection, across the instance1 network.">
+</p>
+<p align="center"><em>Headless export of one episode: the cockpit policy building a month of pairings,
+connection by connection.</em></p>
+
 ## 10. Testing
 
 ```bash
