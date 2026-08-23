@@ -1,0 +1,67 @@
+# Feasibility thresholds. Times in MINUTES unless noted.
+# Citations refer to Ding et al., Aerospace 2025, 12, 444 (see docs/paper_notes.md)
+# and the GERAD data spec (Quesnel/Kasirzadeh/Soumis 2014).
+# confidence: HIGH = stated in source; MEDIUM = from paper's worked examples; LOW = reconstructed.
+
+connection:
+  min_turn_time: 30        # tau_k, paper Fig.3 example              [MEDIUM]
+  min_sit_time: 45         # s_min. Paper Fig.4 example says 30, but that would
+                           # leave the short-connection window [min_turn, min_sit)
+                           # empty; GERAD initial solutions have min duty buffer
+                           # 40 min, so 45 yields a small, data-consistent SHORT
+                           # band. [LOW, see assumptions A-F1]
+  max_sit_time: 240        # s_max, paper Fig.4 example              [MEDIUM]
+  min_layover: 600         # l_min, paper Fig.4 example              [MEDIUM]
+  max_layover: 1200        # l_max, paper Fig.4 example              [MEDIUM]
+  # short connection: buffer in [min_turn_time, min_sit_time) at same airport,
+  # feasible only as same-aircraft proxy (paper §1 + A42; proxy locked by design brief)
+
+# Crew-class-specific duty/pairing legality. Paper gives symbols (Table 3, A24-A41)
+# but no numbers ("set based on the literature", §5.2). Values below are
+# representative NA-regional rules.                                   [LOW]
+cockpit:
+  max_duty_flying_time: 480    # t^c_max: 8 h flying per duty
+  max_legs_per_duty: 6         # mu^c_max (take-offs per duty)
+  max_duty_duration: 840       # lambda_max: 14 h
+  max_duties_per_pairing: 4    # upsilon_max
+  min_tafb: 0                  # eta_min (A40): no numeric value in the paper; a
+                               # positive floor would forbid single-duty out-and-back
+                               # pairings, so 0 (constraint machinery kept)  [LOW]
+  max_tafb: 5760               # eta_max: 96 h (A41, typo-corrected)
+cabin:
+  max_duty_flying_time: 540    # cabin slightly looser               [LOW, placeholder]
+  max_legs_per_duty: 7
+  max_duty_duration: 900       # 15 h
+  max_duties_per_pairing: 4
+  min_tafb: 0
+  max_tafb: 5760
+
+# Deadheads: crew rides a leg as passenger to reposition (GERAD spec §1;
+# TDH_ legs in initialSolution.in). See assumptions A-M3 for the rule choices.
+deadheads:
+  enabled: true
+  max_per_pairing: 4         # matches TDH counts observed in initialSolution [MEDIUM]
+  count_in_duty_legs: true   # a deadhead occupies a mu^c leg slot            [LOW]
+  credit_factor: 0.5         # credit = flight + 1/2 deadhead time, spec §1   [HIGH]
+  reserved_action_slots: 12  # candidate slots kept for deadhead actions      [design]
+  max_reach_hops: 3           # bound the "can still get home" stranding guard to
+                              # this many further connections when deadheads are
+                              # enabled. Unbounded reachability is nearly always
+                              # true once any leg is deadhead-rideable, which let
+                              # pairings wander into duty/TAFB/credit dead ends
+                              # before failing (see docs/results.md). Empirically
+                              # swept 2/3/4/6/8/unbounded on a trained checkpoint,
+                              # deterministic-inference, 4-instance held-out
+                              # average: coverage peaks at 3-4 (0.596/0.594 vs
+                              # 0.561 unbounded, 0.567 at hops=8); hops=2
+                              # over-tightens (pairings truncate to ~1 leg before
+                              # failing). [MEDIUM — swept, not derived]
+
+base_constraints:
+  enforce_credit_caps: true        # credit_constrains.csv, hard      [HIGH]
+  enforce_crew_availability: true  # crew_avail_const.csv, hard       [HIGH]
+  vacations_reduce_availability: true  # assumptions A-F5             [MEDIUM]
+
+robustness:
+  critical_buffer_threshold: 15    # static critical connection: I^f < 15 min  [LOW, A-R2]
+  ncc_id_percentile: 95            # ID = P95 of (DAT - I) distribution, paper §3.3 [HIGH]

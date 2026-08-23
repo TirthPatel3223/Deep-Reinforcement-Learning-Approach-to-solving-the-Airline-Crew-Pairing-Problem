@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crew_rl — training dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>crew_rl</h1>
+  <select id="run-select" title="run"></select>
+  <button id="mode-live" class="active">Live</button>
+  <button id="mode-replay">Replay</button>
+  <select id="replay-select" title="replay episode" style="display:none"></select>
+  <span class="meta" id="run-meta">—</span>
+  <span class="spacer"></span>
+  <select id="solve-algo" title="search algorithm">
+    <option value="astar" selected>A* (best-first)</option>
+    <option value="beam">beam search</option>
+    <option value="greedy">greedy</option>
+  </select>
+  <button id="btn-solve" title="Generate a fresh unseen instance and solve it live">✈ New instance + solve</button>
+  <span class="chip"><span id="live-dot"></span>&nbsp;<span id="live-label">idle</span></span>
+</header>
+
+<main>
+  <section class="panel" id="graph-panel">
+    <h2 id="graph-title">Episode network</h2>
+    <div id="graph-wrap"><canvas id="graph"></canvas></div>
+    <div id="graph-legend">
+      <span class="chip"><i class="node" style="background:var(--s1)"></i>base</span>
+      <span class="chip"><i class="node" style="background:var(--muted);border-radius:50%"></i>airport</span>
+      <span class="chip"><i style="background:var(--s1)"></i>sit</span>
+      <span class="chip"><i style="background:var(--s2)"></i>short (crew follows aircraft)</span>
+      <span class="chip"><i class="dash" style="color:var(--s5)"></i>layover</span>
+      <span class="chip"><i style="background:var(--st-serious)"></i>critical</span>
+      <span class="chip"><i style="background:var(--st-critical)"></i>NCC / strand</span>
+      <span class="chip"><i class="dash" style="color:var(--muted)"></i>deadhead</span>
+    </div>
+    <div id="decision-panel" style="display:none">
+      <h2 style="margin-top:8px">Agent decision</h2>
+      <div id="decision-body" class="meta">—</div>
+    </div>
+    <div id="flight-panel" style="display:none">
+      <h2 style="margin-top:8px">Flight details <span class="meta" style="font-weight:400">(click an edge · Esc to clear)</span></h2>
+      <div id="flight-body" class="meta">—</div>
+    </div>
+  </section>
+
+  <section id="charts">
+    <div class="panel"><h2>Coverage — train vs eval</h2><canvas id="ch-coverage"></canvas>
+      <div class="legend"><span class="chip"><i style="background:var(--s1)"></i>train</span>
+      <span class="chip"><i style="background:var(--s2)"></i>eval (held-out)</span></div></div>
+    <div class="panel"><h2>Episode reward</h2><canvas id="ch-reward"></canvas>
+      <div class="legend"><span class="chip"><i style="background:var(--s1)"></i>train</span>
+      <span class="chip"><i style="background:var(--s2)"></i>eval</span></div></div>
+    <div class="panel"><h2>Reward components</h2><canvas id="ch-terms"></canvas>
+      <div class="legend">
+        <span class="chip"><i style="background:var(--s1)"></i>coverage</span>
+        <span class="chip"><i style="background:var(--s3)"></i>cost</span>
+        <span class="chip"><i style="background:var(--s2)"></i>robustness</span>
+        <span class="chip"><i style="background:var(--s5)"></i>preference</span>
+        <span class="chip"><i style="background:var(--s6)"></i>penalty</span></div></div>
+    <div class="panel"><h2>Loss / epsilon</h2><canvas id="ch-loss"></canvas>
+      <div class="legend"><span class="chip"><i style="background:var(--s1)"></i>loss</span>
+      <span class="chip"><i style="background:var(--s3)"></i>epsilon (0–1)</span></div></div>
+  </section>
+
+  <section id="side-bottom">
+    <div class="panel"><h2>Latest episode</h2>
+      <div class="counters">
+        <div class="counter"><div class="v" id="c-cov">—</div><div class="l">coverage</div></div>
+        <div class="counter"><div class="v" id="c-pair">—</div><div class="l">pairings</div></div>
+        <div class="counter"><div class="v" id="c-short">—</div><div class="l">short conns</div></div>
+        <div class="counter"><div class="v" id="c-crit">—</div><div class="l">critical</div></div>
+        <div class="counter"><div class="v" id="c-ncc">—</div><div class="l">NCCs</div></div>
+        <div class="counter"><div class="v" id="c-strand">—</div><div class="l">stranded</div></div>
+        <div class="counter"><div class="v" id="c-dh">—</div><div class="l">deadheads</div></div>
+      </div></div>
+    <div class="panel"><h2>Credit per base</h2><div id="gauges"></div></div>
+  </section>
+
+  <section id="replay-bar" class="panel">
+    <button id="btn-play">▶</button>
+    <select id="speed"><option value="400">0.5×</option><option value="200" selected>1×</option>
+      <option value="80">2.5×</option><option value="30">6×</option></select>
+    <input type="range" id="scrub" min="0" max="0" value="0">
+    <span id="step-label" class="meta">0 / 0</span>
+    <div id="step-info">—</div>
+  </section>
+</main>
+<div id="tooltip"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

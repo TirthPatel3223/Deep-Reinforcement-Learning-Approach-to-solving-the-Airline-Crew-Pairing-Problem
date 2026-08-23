@@ -1,0 +1,32 @@
+# Multi-objective reward. Every term has an enable flag and a weight so
+# ablations are pure config edits. Sources: paper Eq.(3)-(5),(7) for robustness
+# (docs/paper_notes.md (c)); coverage/cost/preference terms are our additions
+# (deviation #6, assumptions A-R4/A-R5). gamma = 1 within an episode (paper).
+
+use_delay_prediction: false   # OFF: robustness = static critical-connection term only
+
+coverage:                     # feasibility-first
+  enabled: true
+  per_leg: 1.0                # + on each covered leg (START/APPEND)
+  terminal_uncovered: -4.0    # x each uncovered leg at episode end
+
+cost:                         # our addition: pay for unproductive time away from base
+  enabled: true
+  excess_tafb_per_hour: -0.15 # x (TAFB - operated flying time) in hours, charged on CLOSE
+  per_pairing: -0.5           # fixed cost per pairing opened (favors fewer, denser pairings)
+  deadhead_per_hour: -0.4     # x deadhead flying hours (crew paid 1/2 credit while
+                              # producing no coverage; GERAD credit ledger charges 1/2 h)
+
+robustness:
+  enabled: true
+  short_connection: 0.5       # rho: crew-follows-aircraft reward (paper Eq.5; value LOW conf.)
+  critical_connection: -0.5   # static term when delay prediction OFF: I^f < threshold (A-R2)
+  ncc_scale: -0.002           # x (DAT - I - ID)^2 when ON (paper Eq.4; scaled to reward units)
+  ncc_cfa_compensation: true  # short connection on an NCC cancels the penalty (paper Eq.5)
+
+preferences:
+  enabled: true
+  per_preferred_leg: 0.3      # x pref_score(leg, pairing base) in [0,1]
+
+penalties:
+  strand: -8.0                # M, paper Eq.(7) violation branch (value LOW confidence)

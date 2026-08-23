@@ -1,0 +1,709 @@
+<style>
+  :root{
+    --navy:#003057; --navy-2:#00467F; --blue:#0078D2; --red:#D31022;
+    --silver:#8FA0AD; --paper:#EEF2F5; --surface:#FFFFFF; --ink:#10212E;
+    --muted:#5A6B78; --line:#D3DCE2; --good:var(--blue); --bad:var(--red);
+    --font:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,sans-serif;
+    --maxw:1120px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0A1620; --surface:#0F2231; --ink:#EAF1F6; --muted:#94A8B5;
+      --line:#22394B; --navy:#001E33; --navy-2:#00365C; --blue:#3AA0E8;
+      --red:#FF4B5E; --silver:#6E8494;
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#EEF2F5; --surface:#FFFFFF; --ink:#10212E; --muted:#5A6B78;
+    --line:#D3DCE2; --navy:#003057; --navy-2:#00467F; --blue:#0078D2;
+    --red:#D31022; --silver:#8FA0AD;
+  }
+  :root[data-theme="dark"]{
+    --paper:#0A1620; --surface:#0F2231; --ink:#EAF1F6; --muted:#94A8B5;
+    --line:#22394B; --navy:#001E33; --navy-2:#00365C; --blue:#3AA0E8;
+    --red:#FF4B5E; --silver:#6E8494;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font); background:var(--paper); color:var(--ink);
+    -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  .deck{position:relative; width:100vw; height:100vh; overflow:hidden}
+
+  .slide{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    justify-content:center; padding:clamp(28px,5vw,76px);
+    opacity:0; visibility:hidden; transform:translateY(14px);
+    transition:opacity .5s ease, transform .5s ease, visibility .5s;
+  }
+  .slide.active{opacity:1; visibility:visible; transform:none}
+  .slide__inner{width:100%; max-width:var(--maxw); margin:0 auto}
+  @media (prefers-reduced-motion:reduce){
+    .slide{transition:opacity .001s}
+  }
+
+  /* ---- shared type ---- */
+  .eyebrow{
+    font-size:clamp(11px,1.05vw,13px); font-weight:700; letter-spacing:.24em;
+    text-transform:uppercase; color:var(--blue); margin:0 0 18px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{content:""; width:28px; height:2px; background:var(--red); display:inline-block}
+  h1{font-size:clamp(34px,6.2vw,74px); line-height:1.02; letter-spacing:-.02em;
+     font-weight:700; margin:0; text-wrap:balance}
+  h2{font-size:clamp(26px,3.9vw,46px); line-height:1.05; letter-spacing:-.015em;
+     font-weight:700; margin:0 0 22px; text-wrap:balance}
+  p{line-height:1.5; color:var(--muted); font-size:clamp(15px,1.35vw,18px)}
+  .lead{font-size:clamp(17px,1.7vw,22px); color:var(--ink); max-width:60ch}
+  strong{color:var(--ink); font-weight:700}
+  .hl{color:var(--red); font-weight:700}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---- dark hero/section slides ---- */
+  .slide--dark{
+    background:
+      radial-gradient(120% 130% at 82% 12%, var(--navy-2) 0%, transparent 55%),
+      linear-gradient(155deg,var(--navy) 0%, #001523 100%);
+    color:#fff;
+  }
+  .slide--dark h1,.slide--dark h2,.slide--dark strong{color:#fff}
+  .slide--dark p{color:#B9C9D6}
+  .slide--dark .eyebrow{color:#8FD0FF}
+  .slide--dark .lead{color:#EAF2F8}
+
+  /* route-arc motif */
+  .arcs{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.5}
+
+  /* ---- title ---- */
+  .title-meta{display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:34px;
+    font-size:14px; letter-spacing:.02em; color:#9FB6C6}
+  .title-meta b{color:#fff; font-weight:600}
+  .title-sub{margin-top:22px; font-size:clamp(16px,1.8vw,21px); color:#D6E4EF; max-width:52ch}
+  .kbd-hint{position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#6E8698}
+  .kbd{border:1px solid #3A5468; border-radius:5px; padding:2px 7px; color:#B9C9D6; font-size:11px}
+
+  /* ---- grids & cards ---- */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,3vw,52px); align-items:start}
+  .cols-3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+  .stack{display:flex; flex-direction:column; gap:16px}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:22px 22px; box-shadow:0 1px 2px rgba(0,25,50,.04)}
+  .slide--dark .card{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.13)}
+  .card h3{margin:0 0 6px; font-size:16px; letter-spacing:-.01em; color:var(--ink)}
+  .slide--dark .card h3{color:#fff}
+  .card p{margin:0; font-size:14.5px; line-height:1.42}
+  .card .tag{font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--blue); display:block; margin-bottom:9px}
+
+  ul.clean{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+  ul.clean li{position:relative; padding-left:26px; line-height:1.45; color:var(--muted);
+    font-size:clamp(15px,1.4vw,17.5px)}
+  ul.clean li::before{content:""; position:absolute; left:0; top:.55em; width:9px; height:9px;
+    background:var(--blue); border-radius:2px; transform:rotate(45deg)}
+  .slide--dark ul.clean li{color:#C6D6E2}
+  ul.clean li b{color:var(--ink)} .slide--dark ul.clean li b{color:#fff}
+
+  /* ---- stat figures ---- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+  .stat{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px}
+  .slide--dark .stat{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.13)}
+  .stat .v{font-size:clamp(30px,3.6vw,42px); font-weight:700; letter-spacing:-.02em;
+    line-height:1; color:var(--navy); font-variant-numeric:tabular-nums}
+  :root[data-theme="dark"] .stat .v,.slide--dark .stat .v{color:#fff}
+  @media (prefers-color-scheme:dark){.stat .v{color:#fff}}
+  .stat .v.red{color:var(--red)}
+  .stat .k{margin-top:9px; font-size:12.5px; color:var(--muted); line-height:1.35}
+
+  /* ---- MDP flow ---- */
+  .flow{display:flex; align-items:stretch; gap:12px; flex-wrap:wrap; margin-top:8px}
+  .node{flex:1 1 0; min-width:120px; background:var(--surface); border:1px solid var(--line);
+    border-radius:11px; padding:16px 14px; text-align:center}
+  .slide--dark .node{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.13)}
+  .node .op{font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--blue)}
+  .node .d{font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.35}
+  .arrow{align-self:center; color:var(--silver); font-size:22px; font-weight:700}
+  .loopnote{margin-top:16px; font-size:13.5px; color:var(--muted)}
+  .loopnote b{color:var(--ink)} .slide--dark .loopnote b{color:#fff}
+
+  /* ---- pipeline ---- */
+  .pipe{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px}
+  .pbox{background:var(--surface); border:1px solid var(--line); border-radius:11px;
+    padding:14px 16px; font-size:13.5px; line-height:1.3; flex:1 1 0; min-width:120px}
+  .slide--dark .pbox{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.13)}
+  .pbox b{display:block; color:var(--ink); font-size:14px; margin-bottom:3px}
+  .slide--dark .pbox b{color:#fff}
+  .pbox.accent{border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue)}
+
+  /* ---- charts ---- */
+  .chart{display:flex; flex-direction:column; gap:15px; margin-top:6px}
+  .bar-row{display:grid; grid-template-columns:150px 1fr 66px; align-items:center; gap:14px}
+  .bar-row .lab{font-size:13.5px; color:var(--muted); text-align:right; line-height:1.2}
+  .bar-row .lab b{color:var(--ink); display:block; font-size:14px}
+  .slide--dark .bar-row .lab b{color:#fff}
+  .track{height:26px; background:var(--line); border-radius:6px; overflow:hidden; position:relative}
+  .slide--dark .track{background:rgba(255,255,255,.1)}
+  .fill{height:100%; border-radius:6px 0 0 6px; width:0; transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+  .active .fill{width:var(--w)}
+  .fill.blue{background:linear-gradient(90deg,var(--navy-2),var(--blue))}
+  .fill.red{background:linear-gradient(90deg,#8A0D18,var(--red))}
+  .fill.silver{background:linear-gradient(90deg,#6E8494,var(--silver))}
+  .bar-row .val{font-size:16px; font-weight:700; color:var(--ink); text-align:right;
+    font-variant-numeric:tabular-nums}
+  .slide--dark .bar-row .val{color:#fff}
+  .legend{display:flex; gap:22px; margin-top:20px; font-size:13px; color:var(--muted); flex-wrap:wrap}
+  .legend span{display:inline-flex; align-items:center; gap:8px}
+  .dot{width:12px; height:12px; border-radius:3px; display:inline-block}
+  .dot.blue{background:var(--blue)} .dot.silver{background:var(--silver)} .dot.red{background:var(--red)}
+  .caption{margin-top:18px; font-size:13.5px; color:var(--muted); max-width:64ch}
+  .caption b{color:var(--ink)} .slide--dark .caption b{color:#fff}
+
+  .note{border-left:3px solid var(--red); padding:4px 0 4px 16px; margin-top:20px;
+    font-size:14.5px; color:var(--muted); max-width:66ch}
+  .note b{color:var(--ink)} .slide--dark .note b{color:#fff}
+
+  .pill{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px;
+    background:rgba(211,16,34,.1); color:var(--red); border:1px solid rgba(211,16,34,.28)}
+  .pill.prog{background:rgba(0,120,210,.1); color:var(--blue); border-color:rgba(0,120,210,.28)}
+
+  /* ---- references ---- */
+  .refs{display:grid; grid-template-columns:1fr 1fr; gap:12px 34px; margin-top:8px}
+  .ref{display:flex; gap:12px; font-size:13px; line-height:1.4; color:var(--muted)}
+  .ref .r-n{color:var(--blue); font-weight:700; font-variant-numeric:tabular-nums; flex:0 0 auto}
+  .ref b{color:var(--ink); font-weight:600} .slide--dark .ref b{color:#fff}
+  .ref.primary{grid-column:1 / -1; border:1px solid var(--blue); border-radius:10px;
+    padding:14px 16px; background:rgba(0,120,210,.06)}
+  .ref.primary .r-n{color:var(--red)}
+  .ref-group{font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--silver); grid-column:1 / -1; margin-top:8px}
+
+  /* ---- chrome: progress, nav, counter ---- */
+  .progress{position:fixed; top:0; left:0; height:3px; background:var(--red); width:0;
+    z-index:40; transition:width .4s ease}
+  .nav{position:fixed; bottom:20px; right:22px; z-index:40; display:flex; align-items:center; gap:8px}
+  .nav button{width:40px; height:40px; border-radius:9px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); font-size:17px; cursor:pointer; line-height:1;
+    display:flex; align-items:center; justify-content:center; transition:background .15s,border-color .15s}
+  .nav button:hover{border-color:var(--blue); color:var(--blue)}
+  .nav button:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+  .counter{position:fixed; bottom:26px; left:22px; z-index:40; font-size:13px; letter-spacing:.1em;
+    color:var(--muted); font-variant-numeric:tabular-nums}
+  .counter b{color:var(--ink)} .slide--dark ~ .counter b{color:var(--ink)}
+  .dots{position:fixed; bottom:27px; left:50%; transform:translateX(-50%); z-index:40;
+    display:flex; gap:8px}
+  .dots i{width:8px; height:8px; border-radius:999px; background:var(--silver); opacity:.4;
+    cursor:pointer; transition:opacity .2s,transform .2s; display:block}
+  .dots i.on{opacity:1; background:var(--blue); transform:scale(1.35)}
+
+  @media (max-width:760px){
+    .cols,.cols-3,.stats,.refs{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .bar-row{grid-template-columns:110px 1fr 54px}
+    .flow,.pipe{flex-direction:column}
+    .arrow{transform:rotate(90deg)}
+  }
+
+  /* ---- print / PDF export ---- */
+  @media print{
+    body{overflow:visible}
+    .deck{height:auto}
+    .slide{position:relative; inset:auto; opacity:1; visibility:visible; transform:none;
+      page-break-after:always; height:100vh; break-inside:avoid}
+    .fill{width:var(--w) !important; transition:none}
+    .progress,.nav,.counter,.dots,.kbd-hint{display:none}
+  }
+</style>
+
+<div class="progress" id="progress"></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 · TITLE -->
+  <section class="slide slide--dark active">
+    <svg class="arcs" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0078D2"/><stop offset="1" stop-color="#D31022"/></linearGradient></defs>
+      <g fill="none" stroke="url(#ag)" stroke-width="1.4" opacity="0.55">
+        <path d="M120,560 Q520,120 1050,300"/>
+        <path d="M60,420 Q640,60 1140,160"/>
+        <path d="M180,640 Q700,300 1080,520"/>
+        <path d="M40,300 Q520,420 1160,420"/>
+      </g>
+      <g fill="#8FD0FF">
+        <circle cx="120" cy="560" r="5"/><circle cx="1050" cy="300" r="5"/>
+        <circle cx="60" cy="420" r="4"/><circle cx="1140" cy="160" r="4"/>
+        <circle cx="180" cy="640" r="4"/><circle cx="1080" cy="520" r="4"/>
+      </g>
+    </svg>
+    <div class="slide__inner">
+      <p class="eyebrow">Operations Research × Deep Reinforcement Learning</p>
+      <h1>Learning to Build<br>Airline Crew Pairings</h1>
+      <p class="title-sub">A Vision-Transformer Deep Q-Network that constructs legal, robust
+        crew pairings across a 31-day network — one policy that generalizes to unseen schedules,
+        feasible by construction.</p>
+      <div class="title-meta">
+        <span><b>Presenter</b> &nbsp;Tirth Patel</span>
+        <span><b>Data</b> &nbsp;GERAD / Quesnel benchmark instances</span>
+        <span><b>After</b> &nbsp;Ding et&nbsp;al., <i>Aerospace</i> 2025</span>
+      </div>
+    </div>
+    <div class="kbd-hint">Use <span class="kbd">←</span> <span class="kbd">→</span> to navigate&nbsp;&nbsp;·&nbsp;&nbsp;<span class="kbd">F</span> fullscreen</div>
+  </section>
+
+  <!-- 2 · PROBLEM -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">The problem &amp; why it matters</p>
+      <h2>Crew is the airline's second-largest cost — after fuel</h2>
+      <div class="cols">
+        <div class="stack">
+          <p class="lead">A <strong>pairing</strong> is a multi-day tour of duty: a sequence of
+            flight legs that leaves a crew base and returns to it, obeying a thick rulebook of
+            duty-hour, rest, and credit limits.</p>
+          <ul class="clean">
+            <li><b>Goal.</b> Cover every scheduled flight with legal pairings at minimum cost —
+              and with <b>robustness</b>, so one delay doesn't cascade.</li>
+            <li><b>Two crews per aircraft.</b> Cockpit and cabin have different limits and are
+              solved as separate policies.</li>
+            <li><b>Scale.</b> A 31-day network is thousands of legs and an astronomical number of
+              legal pairings.</li>
+          </ul>
+        </div>
+        <div class="stack">
+          <div class="card"><span class="tag">Rulebook, all enforced</span>
+            <p>Duty flying-hour cap · legs per duty · duty span · duties per pairing ·
+               time away from base · minimum rest · per-base credit-hour caps · crew availability
+               by base and day.</p></div>
+          <div class="card"><span class="tag">Why it's hard</span>
+            <p>Feasibility couples every leg to the whole accumulated duty state; a single tight
+               connection can strand a crew far from base.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · CLASSICAL VS OURS -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">Classical approach vs. our angle</p>
+      <h2>From re-solving every schedule to a policy that generalizes</h2>
+      <div class="cols">
+        <div class="card">
+          <span class="tag" style="color:var(--silver)">Column generation / set partitioning</span>
+          <ul class="clean">
+            <li>Generate billions of candidate pairings, solve a giant integer program.</li>
+            <li>State of the art — but expensive to build and <b>instance-specific</b>.</li>
+            <li>Optimizes cost; robustness is bolted on afterward.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:var(--blue)">
+          <span class="tag">Our reinforcement-learning policy</span>
+          <ul class="clean">
+            <li>Builds pairings <b>leg by leg</b> as a sequential decision process.</li>
+            <li><b>One policy generalizes</b> to new, perturbed schedules — no re-solve.</li>
+            <li>Feasible by construction; <b>robustness is in the reward</b>.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="caption">Both enumerate covers of the same connection network — but the learned
+        policy amortizes the solving effort across many instances.</p>
+    </div>
+  </section>
+
+  <!-- 4 · CONTRIBUTION -->
+  <section class="slide slide--dark">
+    <div class="slide__inner">
+      <p class="eyebrow">The contribution in one slide</p>
+      <h2>Six deliberate design choices</h2>
+      <div class="cols-3">
+        <div class="card"><h3>1 · Construction MDP</h3><p>Build one pairing at a time — concentrates
+          credit assignment vs. the paper's flight-by-flight assignment.</p></div>
+        <div class="card"><h3>2 · Feasibility = mask</h3><p>Every rule lives in the action mask.
+          The agent <b>cannot</b> emit an illegal move — zero violations.</p></div>
+        <div class="card"><h3>3 · One general policy</h3><p>Train on 40 perturbed instances,
+          evaluate on a <b>disjoint held-out split</b> — generalization, not memorization.</p></div>
+        <div class="card"><h3>4 · Multi-objective reward</h3><p>Coverage + credit cost +
+          robustness + crew preferences, combined in one signal.</p></div>
+        <div class="card"><h3>5 · Deadhead actions</h3><p>Crew riding as passengers to
+          reposition — half credit, budget-capped. <span class="pill prog">In progress</span></p></div>
+        <div class="card"><h3>6 · Live dashboard</h3><p>Watch the agent construct a solution
+          leg-by-leg; click any connection; solve a fresh instance from the browser.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · MDP -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">The Markov decision process</p>
+      <h2>How the agent thinks: start, append, close</h2>
+      <div class="flow">
+        <div class="node"><div class="op">Start</div><div class="d">Open a pairing at a crew base</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="op">Append</div><div class="d">Extend with the next legal leg — sit, short, or layover</div></div>
+        <div class="arrow">→</div>
+        <div class="node" style="border-color:var(--silver)"><div class="op" style="color:var(--silver)">Deadhead</div><div class="d">Ride as passenger to reposition · ½ credit</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="op">Close</div><div class="d">Return to base &amp; finalize the pairing</div></div>
+      </div>
+      <p class="loopnote"><b>One episode = one full instance.</b> The agent loops
+        start → append* → close until every flight is covered or no legal action remains.
+        Connection type (sit / short / layover) is decided automatically by the ground-time window.</p>
+      <div class="stats" style="margin-top:26px">
+        <div class="stat"><div class="v num">~935</div><div class="k">environment steps taken per episode</div></div>
+        <div class="stat"><div class="v num">~11</div><div class="k">legal actions scored per step (avg)</div></div>
+        <div class="stat"><div class="v num">56 / 3.8</div><div class="k">legal actions on start vs. append steps</div></div>
+        <div class="stat"><div class="v num">1</div><div class="k">successor state per step — label = r + γ·max Q(s′)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · MASK -->
+  <section class="slide slide--dark">
+    <div class="slide__inner">
+      <p class="eyebrow">Feasibility is the action mask</p>
+      <h2>The agent can't cheat</h2>
+      <div class="cols">
+        <div class="stack">
+          <p class="lead">Before any action is offered, every rule is checked. The network only
+            ever chooses among <strong>legal</strong> moves — so no output can violate the rulebook.</p>
+          <ul class="clean">
+            <li>Duty flying-hour, legs-per-duty, duty-span, duties-per-pairing, time-away-from-base limits</li>
+            <li>Connection-window legality &amp; per-base credit / availability</li>
+            <li><b>Return-reachability guard</b> — never enter a state with no way home</li>
+          </ul>
+        </div>
+        <div class="stats" style="grid-template-columns:1fr 1fr">
+          <div class="stat"><div class="v">0</div><div class="k">feasibility violations, verified by an independent re-checker</div></div>
+          <div class="stat"><div class="v num">84</div><div class="k">automated tests: loader, masking, reward, replay, API</div></div>
+          <div class="stat"><div class="v num">2</div><div class="k">crew classes checked — cockpit &amp; cabin, delay ON/OFF</div></div>
+          <div class="stat"><div class="v num">∞→11</div><div class="k">the mask collapses a vast action space to a handful</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · STATE + REWARD -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">State as a token set · multi-objective reward</p>
+      <h2>What the agent sees, and what it optimizes</h2>
+      <div class="cols">
+        <div class="stack">
+          <div class="card"><span class="tag">State → tokens</span>
+            <p>One token per legal candidate leg (plus a CLOSE token), each a ~30-dim vector:
+               action type, dep/arr airport IDs, time-of-day &amp; day, block time, buffer to the
+               previous leg, robustness flags, how full the duty/pairing is, per-base credit &amp;
+               availability, preference score, and a "can I still get home?" flag.</p></div>
+        </div>
+        <div class="stack">
+          <div class="card"><span class="tag">Reward &nbsp;(γ = 1 within an episode)</span>
+            <ul class="clean" style="gap:10px">
+              <li><b>Coverage</b> — reward per covered leg, penalty for uncovered legs</li>
+              <li><b>Cost</b> — credit-hour cost</li>
+              <li><b>Robustness</b> — reward robust <b>short</b> connections; square-penalize fragile <b>critical</b> ones</li>
+              <li><b>Preferences</b> — crew base-preference score</li>
+              <li><b>Strand penalty</b> — large <span class="hl">M</span> if a pairing gets stuck with no way home</li>
+            </ul></div>
+        </div>
+      </div>
+      <p class="note"><b>Robustness, defined.</b> A <b>critical connection</b> has a buffer below a
+        safety threshold — a delay there cascades. A <b>short connection</b> keeps the crew on the
+        same aircraft, absorbing delay. We reward the second and penalize the first.</p>
+    </div>
+  </section>
+
+  <!-- 8 · MODEL -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">The model</p>
+      <h2>A Vision-Transformer-style Double / Dueling DQN</h2>
+      <div class="pipe">
+        <div class="pbox"><b>Candidate legs</b>variable-size, unordered set of legal actions</div>
+        <div class="arrow">→</div>
+        <div class="pbox"><b>Embed</b>airport-ID embeddings + numeric projection + a learned context token</div>
+        <div class="arrow">→</div>
+        <div class="pbox accent"><b>Transformer encoder</b>self-attention — each leg is scored in the context of the others</div>
+        <div class="arrow">→</div>
+        <div class="pbox"><b>Dueling Q-head</b>value + advantage → a Q-value per legal action</div>
+      </div>
+      <div class="cols" style="margin-top:30px">
+        <ul class="clean">
+          <li><b>Why attention?</b> The candidate set has no fixed order or size; self-attention
+            asks "is this the best next leg given my other options and my duty state?"</li>
+          <li><b>Stability.</b> Double DQN, prioritized experience replay, Huber loss, gradient
+            clipping, mixed precision.</li>
+        </ul>
+        <div class="stats" style="grid-template-columns:1fr 1fr">
+          <div class="stat"><div class="v num">192</div><div class="k">model width (d_model)</div></div>
+          <div class="stat"><div class="v num">4</div><div class="k">transformer layers deep</div></div>
+          <div class="stat"><div class="v num">~8.3s</div><div class="k">per training episode on GPU</div></div>
+          <div class="stat"><div class="v num">float16</div><div class="k">replay tokens — memory-lean</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · TRAINING SETUP -->
+  <section class="slide slide--dark">
+    <div class="slide__inner">
+      <p class="eyebrow">Training setup</p>
+      <h2>Trained for generalization, not memorization</h2>
+      <div class="cols-3">
+        <div class="card"><h3>40 train instances</h3><p>Perturbations of one base schedule: time
+          jitter, leg subsampling, capacity resampling.</p></div>
+        <div class="card"><h3>8 held-out instances</h3><p>A <b>disjoint</b> evaluation split the
+          policy never trains on — the real test.</p></div>
+        <div class="card"><h3>2 policies</h3><p>Cockpit and cabin trained separately, sharing one
+          architecture and code path.</p></div>
+      </div>
+      <p class="note"><b>The metric that matters:</b> the gap between training and held-out
+        coverage sits at <b>≈ 0.00–0.05</b> at plateau — the policy is genuinely generalizing,
+        not overfitting to the instances it saw.</p>
+    </div>
+  </section>
+
+  <!-- 10 · RESULTS COVERAGE -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">Results · coverage on held-out instances</p>
+      <h2>One policy generalizes to unseen schedules</h2>
+      <div class="chart">
+        <div class="bar-row"><div class="lab"><b>Random</b>masked baseline</div>
+          <div class="track"><div class="fill silver" style="--w:58.75%"></div></div><div class="val">0.47</div></div>
+        <div class="bar-row"><div class="lab"><b>Single-instance</b>policy, transferred</div>
+          <div class="track"><div class="fill silver" style="--w:66%"></div></div><div class="val">0.528</div></div>
+        <div class="bar-row"><div class="lab"><b>Cockpit</b>multi-instance</div>
+          <div class="track"><div class="fill blue" style="--w:78.6%"></div></div><div class="val">0.629</div></div>
+        <div class="bar-row"><div class="lab"><b>Cabin</b>multi-instance</div>
+          <div class="track"><div class="fill blue" style="--w:82.25%"></div></div><div class="val">0.658</div></div>
+      </div>
+      <p class="caption">Mean fraction of flights covered across all 8 held-out instances (scale 0–0.8).
+        Multi-instance training closes <b>~10 coverage points</b> over a single-instance policy —
+        with <b>zero</b> feasibility violations.</p>
+    </div>
+  </section>
+
+  <!-- 11 · RESULTS ROBUSTNESS -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">Results · robustness — the real win</p>
+      <h2>Far more delay-resilient than the cost-only baseline</h2>
+      <div class="chart">
+        <div class="bar-row"><div class="lab"><b>Short conns</b>robust · higher is better</div>
+          <div class="track"><div class="fill blue" style="--w:17%"></div></div><div class="val">~53</div></div>
+        <div class="bar-row"><div class="lab">GERAD baseline</div>
+          <div class="track"><div class="fill silver" style="--w:3.2%"></div></div><div class="val">10</div></div>
+        <div class="bar-row"><div class="lab"><b>Critical conns</b>fragile · lower is better</div>
+          <div class="track"><div class="fill blue" style="--w:27.4%"></div></div><div class="val">85</div></div>
+        <div class="bar-row"><div class="lab">GERAD baseline</div>
+          <div class="track"><div class="fill red" style="--w:100%"></div></div><div class="val">310</div></div>
+      </div>
+      <div class="legend">
+        <span><i class="dot blue"></i> Our policy</span>
+        <span><i class="dot silver"></i> Baseline · short</span>
+        <span><i class="dot red"></i> Baseline · critical (fragile)</span>
+      </div>
+      <p class="caption">By the paper's own robustness metrics. The baseline covers ~1.6× as many
+        legs (it uses deadheads), yet <b>per covered leg its critical-connection rate is ~2.3× ours</b>
+        — a pure cost optimizer with no robustness term. The trade we make is raw coverage.</p>
+    </div>
+  </section>
+
+  <!-- 12 · SEARCH -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">Inference-time search</p>
+      <h2>Better solutions from the same policy</h2>
+      <div class="cols">
+        <div class="stack">
+          <div class="card"><span class="tag">Beam search</span>
+            <p>Keep the best partial constructions; expand each by top-Q actions; score by
+               realized reward + the network's estimate of the rest. Batched per depth.</p></div>
+          <div class="card"><span class="tag">A*-style anytime best-first</span>
+            <p>Expand the globally most promising node (f = g + learned h). <b>Seeded with a greedy
+               dive</b>, so the result is provably never worse than greedy — the search budget is
+               pure upside.</p></div>
+        </div>
+        <div class="stack">
+          <div class="stats" style="grid-template-columns:1fr 1fr">
+            <div class="stat"><div class="v red num">+4</div><div class="k">coverage points from beam search (0.61 → 0.65)</div></div>
+            <div class="stat"><div class="v num">~3×</div><div class="k">wall-clock vs. greedy (~9s vs ~3s per instance)</div></div>
+          </div>
+          <p class="note"><b>Honesty note.</b> The learned heuristic is <b>not admissible</b>, so
+            this is anytime best-first search with a learned heuristic — not textbook-optimal A*.
+            The only admissible bound is so loose that true A* degenerates into breadth-first
+            search. We say so in the code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 · LIVE SYSTEM -->
+  <section class="slide slide--dark">
+    <div class="slide__inner">
+      <p class="eyebrow">The live system</p>
+      <h2>Watch the policy build a schedule — live</h2>
+      <div class="cols">
+        <div class="stack">
+          <ul class="clean">
+            <li><b>Decoupled &amp; non-blocking.</b> The trainer appends events to a log; a FastAPI
+              server tails it; the browser polls. Training never waits on rendering.</li>
+            <li><b>Click any connection</b> to see the flight — route, times, block time — which
+              pairing operates it, how it joined, and the step's reward breakdown.</li>
+            <li><b>"New instance + solve"</b> button generates a fresh unseen instance and solves it
+              live with A* / beam / greedy.</li>
+            <li><b>Reproducible.</b> Pinned attention backends &amp; deterministic algorithms after
+              we caught cross-process non-determinism.</li>
+          </ul>
+        </div>
+        <div class="stack">
+          <div class="card"><span class="tag">Full pipeline, all runnable</span>
+            <p style="line-height:1.7">data loader → instance generators → perturbation →
+               masked environment → multi-objective reward → ViT-DQN → training loop →
+               evaluation → live dashboard → paper exports</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 · DIAGNOSIS + ROADMAP -->
+  <section class="slide">
+    <div class="slide__inner">
+      <p class="eyebrow">Honest diagnosis &amp; roadmap</p>
+      <h2>Why coverage isn't 100% — and what's next</h2>
+      <div class="cols">
+        <div class="stack">
+          <div class="card"><span class="tag">Where the uncovered legs go</span>
+            <ul class="clean" style="gap:10px">
+              <li><b>~52%</b> depart non-base airports — reachable only by <b>deadheading</b></li>
+              <li><b>~20%</b> depart a base whose crew availability is exhausted</li>
+              <li><b>~25%</b> blocked by the stranding guard on a thin remaining network</li>
+              <li>Credit-hour caps <b>never bind</b></li>
+            </ul></div>
+        </div>
+        <div class="stack">
+          <div class="card"><span class="tag">Roadmap, ranked by evidence</span>
+            <ul class="clean" style="gap:10px">
+              <li><b>1 · Deadhead actions</b> <span class="pill prog">In progress · ~0.61 mid-train</span></li>
+              <li><b>2 · Crew-availability slack</b></li>
+              <li><b>3 · Inference-time search</b> (shipped: +4 pts)</li>
+              <li><b>4 · Longer exploration schedule</b></li>
+            </ul></div>
+          <p class="caption">The diagnosis <b>drives</b> the roadmap — each lever targets a measured
+            failure mode, not a guess.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 · REFERENCES -->
+  <section class="slide slide--dark">
+    <div class="slide__inner">
+      <p class="eyebrow">References</p>
+      <h2>Foundations</h2>
+      <div class="refs">
+        <div class="ref primary"><span class="r-n">★</span><div>
+          <b>Ding, C.; Guo, Y.; Jiang, J.; Wei, W.; Wu, W.</b> Aircraft Routing and Crew Pairing
+          Solutions: Robust Integrated Model Based on Multi-Agent Reinforcement Learning.
+          <i>Aerospace</i> 2025, 12(5), 444. &nbsp;doi:10.3390/aerospace12050444 &nbsp;— <b>the paper this work adapts.</b>
+        </div></div>
+
+        <div class="ref-group">Problem &amp; data</div>
+        <div class="ref"><span class="r-n">1</span><div>Quesnel, F.; Desaulniers, G.; Soumis, F.
+          Improving Air Crew Rostering by Considering Crew Preferences in the Crew Pairing Problem.
+          <i>Transportation Science</i> 2020, 54(1). <b>GERAD benchmark instances.</b></div></div>
+        <div class="ref"><span class="r-n">2</span><div>Barnhart, C.; Cohn, A. et al.
+          Airline Crew Scheduling. In <i>Handbook of Transportation Science</i>, 2003.</div></div>
+        <div class="ref"><span class="r-n">3</span><div>Desaulniers, G.; Desrosiers, J.; Solomon, M.
+          <i>Column Generation</i>. Springer, 2005.</div></div>
+
+        <div class="ref-group">Reinforcement learning</div>
+        <div class="ref"><span class="r-n">4</span><div>Mnih, V. et al. Human-level control through
+          deep reinforcement learning. <i>Nature</i> 2015, 518. <b>DQN.</b></div></div>
+        <div class="ref"><span class="r-n">5</span><div>van Hasselt, H.; Guez, A.; Silver, D.
+          Deep Reinforcement Learning with Double Q-learning. <i>AAAI</i> 2016.</div></div>
+        <div class="ref"><span class="r-n">6</span><div>Wang, Z. et al. Dueling Network
+          Architectures for Deep Reinforcement Learning. <i>ICML</i> 2016.</div></div>
+        <div class="ref"><span class="r-n">7</span><div>Schaul, T. et al. Prioritized Experience
+          Replay. <i>ICLR</i> 2016.</div></div>
+
+        <div class="ref-group">Architecture</div>
+        <div class="ref"><span class="r-n">8</span><div>Vaswani, A. et al. Attention Is All You Need.
+          <i>NeurIPS</i> 2017. <b>Transformer.</b></div></div>
+        <div class="ref"><span class="r-n">9</span><div>Dosovitskiy, A. et al. An Image Is Worth
+          16×16 Words. <i>ICLR</i> 2021. <b>Vision Transformer.</b></div></div>
+        <div class="ref"><span class="r-n">10</span><div>Kool, W.; van Hoof, H.; Welling, M.
+          Attention, Learn to Solve Routing Problems! <i>ICLR</i> 2019.</div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="counter" id="counter"><b>01</b> / 15</div>
+<div class="dots" id="dots"></div>
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <button id="next" aria-label="Next slide">›</button>
+  <button id="full" aria-label="Toggle fullscreen">⛶</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var n = slides.length, i = 0;
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var dotsWrap = document.getElementById('dots');
+
+  slides.forEach(function(_,k){
+    var d = document.createElement('i');
+    d.addEventListener('click', function(){ go(k); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+  var pad = function(x){ return (x<10?'0':'')+x; };
+
+  function go(k){
+    i = Math.max(0, Math.min(n-1, k));
+    slides.forEach(function(s,idx){ s.classList.toggle('active', idx===i); });
+    dots.forEach(function(d,idx){ d.classList.toggle('on', idx===i); });
+    counter.innerHTML = '<b>'+pad(i+1)+'</b> / '+pad(n);
+    progress.style.width = ((i)/(n-1)*100)+'%';
+  }
+  function next(){ go(i+1); }
+  function prev(){ go(i-1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  document.getElementById('full').addEventListener('click', function(){
+    if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){})(); }
+    else if(document.exitFullscreen){ document.exitFullscreen(); }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key==='Home'){ go(0); }
+    else if(e.key==='End'){ go(n-1); }
+    else if(e.key==='f'||e.key==='F'){ document.getElementById('full').click(); }
+  });
+
+  // touch swipe
+  var x0=null;
+  document.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(x0===null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if(Math.abs(dx)>50){ dx<0 ? next() : prev(); }
+    x0=null;
+  }, {passive:true});
+
+  go(0);
+})();
+</script>

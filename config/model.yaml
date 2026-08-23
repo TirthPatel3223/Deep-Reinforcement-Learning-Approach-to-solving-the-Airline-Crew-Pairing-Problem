@@ -1,0 +1,9 @@
+# ViT-DQN architecture (models/vit_dqn.py). Sized for the RTX 5070 Ti;
+# on CPU-only machines drop to d_model 128 / depth 3 / d_ff 256.
+max_airports: 64
+d_model: 192
+n_heads: 4
+depth: 4
+d_ff: 384
+airport_dim: 16
+dropout: 0.0

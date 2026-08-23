@@ -1,0 +1,48 @@
+# Training configuration (train.py). One policy per crew class, trained across
+# the train split of perturbed instances, evaluated on the held-out split.
+
+run_name: null            # default: auto timestamp
+seed: 0
+device: auto              # auto | cuda | cpu
+mixed_precision: true     # only effective on cuda
+
+crew_class: cockpit       # cockpit | cabin
+instances: ["instance1"]  # base instances (../<name>/<name> relative to crew_rl/)
+data_root: ".."           # where instanceN folders live
+max_actions: 64
+
+perturb:                  # see data/synth_perturb.py
+  jitter_minutes: 20
+  drop_leg_frac: 0.05
+  avail_jitter: 0.10
+  credit_jitter: 0.05
+  n_train: 40
+  n_eval: 8
+
+episodes: 700
+gamma: 1.0                # paper: gamma = 1
+lr: 3.0e-4
+batch_size: 128
+buffer_capacity: 60000
+warmup_steps: 2000        # env steps before learning starts
+train_every: 4            # gradient step per N env steps
+target_update_every: 2500 # env steps between hard target syncs
+grad_clip: 10.0
+loss: huber
+
+epsilon:
+  start: 1.0
+  end: 0.05
+  decay_steps: 150000     # linear decay over env steps (~ep 120 with
+                          # deadhead-length episodes; the 40k schedule floored
+                          # by ep ~45 and capped coverage — see docs/results.md)
+
+prioritized_replay:
+  alpha: 0.6
+  beta_start: 0.4
+  beta_end: 1.0
+
+eval_every_episodes: 20   # greedy eval on the held-out split
+eval_episodes: 4          # instances sampled per eval round
+checkpoint_every_episodes: 25
+log_dir: runs
