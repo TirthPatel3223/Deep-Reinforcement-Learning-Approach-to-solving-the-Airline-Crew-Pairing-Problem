@@ -82,7 +82,7 @@ CSV instance ──▶ loader ──▶ Instance ──▶ perturb (N variants) 
 
 ```
 crew_rl/
-├── README.md              Front door: quickstart + doc map
+├── README.md              Project front page: problem, method, results, usage
 ├── requirements.txt       Python dependencies
 │
 ├── config/                All tunable knobs (YAML). Nothing hard-coded in source.
@@ -125,7 +125,7 @@ crew_rl/
 ├── scripts/
 │   └── build_generators.sh  Compile the original C++ generators (optional)
 │
-├── tests/                 pytest suite (83 tests)
+├── tests/                 pytest suite (84 tests)
 │   ├── conftest.py          Shared fixtures (loads real instance1)
 │   ├── test_loader.py       Schema parsing
 │   ├── test_generators.py   Generator ports + perturbation
@@ -459,7 +459,7 @@ Run everything from the `crew_rl/` directory. Instance data is expected at
 ```bash
 # Setup
 pip install -r requirements.txt
-pytest tests -q                      # 83 tests: schema/masking/feasibility/reward/search/smoke
+pytest tests -q                      # 84 tests: schema/masking/feasibility/reward/search/smoke
 
 # Sanity check: overfit a single instance (coverage should climb well over random)
 python train.py --overfit --episodes 80 --run-name sanity
@@ -487,7 +487,7 @@ python -m viz.dashboard.export --run runs/my-cockpit --tag best --gif
 
 ## 8. Testing
 
-`pytest tests -q` runs the whole suite (83 tests, ~10–20 s). What each file
+`pytest tests -q` runs the whole suite (84 tests, ~10–20 s). What each file
 guards:
 
 | File | Guards |
