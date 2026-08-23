@@ -1,0 +1,37 @@
+name: Deploy demo site
+
+# Publishes viz/site/ (a static bundle: HTML, CSS, JS and pre-recorded JSON)
+# to GitHub Pages. Nothing is built or trained here — the recordings are
+# generated locally with `python -m viz.build_site` and committed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "viz/site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: viz/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

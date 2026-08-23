@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep RL Crew Pairing — interactive demo</title>
+<meta name="description" content="Watch a transformer Deep Q-Network construct a month of airline crew pairings, leg by leg, on the GERAD benchmark instances.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#9992;</text></svg>">
+</head>
+<body>
+<header>
+  <h1>Deep RL Crew Pairing</h1>
+  <span class="meta" id="tagline">A transformer DQN building a month of crew pairings, one leg at a time</span>
+  <span class="spacer"></span>
+  <a class="ghlink" id="repo-link" href="https://github.com/TirthPatel3223/Deep-Reinforcement-Learning-Approach-to-solving-the-Airline-Crew-Pairing-Problem" target="_blank" rel="noopener">Source and full write-up</a>
+</header>
+
+<section id="intro">
+  <p>
+    A <b>pairing</b> is a legal multi-day tour of duty: a sequence of flights that starts and ends at the
+    same crew base, obeying duty-hour limits, rest rules, legs per duty, time away from base, per-base
+    credit caps and crew availability. The agent below builds them one leg at a time, and every rule is
+    enforced in its action mask, so it can only ever produce a feasible schedule.
+  </p>
+  <p class="note">
+    Everything here is a <b>recording</b>. The searches were run offline and baked into this page, so
+    nothing on this site talks to a training machine or runs a model in your browser. Press play and
+    watch the solve unfold, or scrub to any step.
+  </p>
+</section>
+
+<section id="picker">
+  <label for="show-select">Recording</label>
+  <select id="show-select"></select>
+  <select id="trace-select" title="episode trace" style="display:none"></select>
+  <span class="meta" id="show-blurb"></span>
+</section>
+
+<main>
+  <section class="panel" id="graph-panel">
+    <h2 id="graph-title">Episode network</h2>
+    <div id="graph-wrap"><canvas id="graph"></canvas></div>
+    <div id="graph-legend">
+      <span class="chip"><i class="node" style="background:var(--s1)"></i>crew base</span>
+      <span class="chip"><i class="node" style="background:var(--muted);border-radius:50%"></i>airport</span>
+      <span class="chip"><i style="background:var(--s1)"></i>sit</span>
+      <span class="chip"><i style="background:var(--s2)"></i>short (crew follows aircraft)</span>
+      <span class="chip"><i class="dash" style="color:var(--s5)"></i>layover</span>
+      <span class="chip"><i style="background:var(--st-serious)"></i>critical</span>
+      <span class="chip"><i style="background:var(--st-critical)"></i>NCC / stranded</span>
+      <span class="chip"><i class="dash" style="color:var(--muted)"></i>deadhead</span>
+    </div>
+  </section>
+
+  <div id="side">
+  <section class="panel" id="decision-panel">
+    <h2>Agent decision <span class="meta" style="font-weight:400">(top actions by Q-value at this step)</span></h2>
+    <div id="decision-body" class="meta">—</div>
+  </section>
+
+  <section id="charts">
+    <div class="panel"><h2>Coverage — train vs held-out</h2><canvas id="ch-coverage"></canvas>
+      <div class="legend"><span class="chip"><i style="background:var(--s1)"></i>train</span>
+      <span class="chip"><i style="background:var(--s2)"></i>held-out eval</span></div></div>
+    <div class="panel"><h2>Episode reward</h2><canvas id="ch-reward"></canvas>
+      <div class="legend"><span class="chip"><i style="background:var(--s1)"></i>train</span>
+      <span class="chip"><i style="background:var(--s2)"></i>eval</span></div></div>
+    <div class="panel"><h2>Reward components</h2><canvas id="ch-terms"></canvas>
+      <div class="legend">
+        <span class="chip"><i style="background:var(--s1)"></i>coverage</span>
+        <span class="chip"><i style="background:var(--s3)"></i>cost</span>
+        <span class="chip"><i style="background:var(--s2)"></i>robustness</span>
+        <span class="chip"><i style="background:var(--s5)"></i>preference</span>
+        <span class="chip"><i style="background:var(--s6)"></i>penalty</span></div></div>
+    <div class="panel"><h2>Loss / epsilon</h2><canvas id="ch-loss"></canvas>
+      <div class="legend"><span class="chip"><i style="background:var(--s1)"></i>loss</span>
+      <span class="chip"><i style="background:var(--s3)"></i>epsilon (0–1)</span></div></div>
+  </section>
+
+  <section id="side-bottom">
+    <div class="panel"><h2 id="counters-title">Solution so far</h2>
+      <div class="counters">
+        <div class="counter"><div class="v" id="c-cov">—</div><div class="l">coverage</div></div>
+        <div class="counter"><div class="v" id="c-pair">—</div><div class="l">pairings</div></div>
+        <div class="counter"><div class="v" id="c-short">—</div><div class="l">short conns</div></div>
+        <div class="counter"><div class="v" id="c-crit">—</div><div class="l">critical</div></div>
+        <div class="counter"><div class="v" id="c-ncc">—</div><div class="l">NCCs</div></div>
+        <div class="counter"><div class="v" id="c-strand">—</div><div class="l">stranded</div></div>
+        <div class="counter"><div class="v" id="c-dh">—</div><div class="l">deadheads</div></div>
+      </div></div>
+    <div class="panel"><h2>Credit per base</h2><div id="gauges"></div></div>
+  </section>
+
+  <section class="panel" id="flight-panel">
+    <h2>Flight details <span class="meta" style="font-weight:400">(Esc to clear)</span></h2>
+    <div id="flight-body" class="meta">Click any connection in the network to see the flight, the pairing that operates it, how it joined, and the reward it earned.</div>
+  </section>
+  </div>
+
+  <section id="replay-bar" class="panel">
+    <button id="btn-play" title="play / pause (space)">▶</button>
+    <button id="btn-end" title="jump to the finished solution">Skip to end</button>
+    <select id="speed" title="playback speed">
+      <option value="500:1">2 steps/s</option>
+      <option value="100:1">10 steps/s</option>
+      <option value="50:2" selected>40 steps/s</option>
+      <option value="40:8">200 steps/s</option>
+    </select>
+    <input type="range" id="scrub" min="0" max="0" value="0" title="scrub (arrow keys)">
+    <span id="step-label" class="meta">0 / 0</span>
+    <div id="step-info">—</div>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Recordings are produced by <code>demo.py</code> and baked into this page by
+    <code>python -m viz.build_site</code>. The policy is a ViT-style Double/Dueling DQN trained on
+    perturbed variants of the GERAD/Quesnel <code>instance1</code> benchmark; the instances shown here
+    were never trained on. Method, results and limitations are in the
+    <a id="repo-link-2" href="https://github.com/TirthPatel3223/Deep-Reinforcement-Learning-Approach-to-solving-the-Airline-Crew-Pairing-Problem" target="_blank" rel="noopener">repository README</a>.
+  </p>
+</footer>
+
+<div id="tooltip"></div>
+<script src="app.js"></script>
+</body>
+</html>

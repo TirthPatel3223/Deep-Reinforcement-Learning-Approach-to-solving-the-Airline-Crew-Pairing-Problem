@@ -1,0 +1,48 @@
+{
+ "shows": [
+  {
+   "id": "solve-cockpit-beam",
+   "kind": "solve",
+   "title": "Cockpit crew, beam search",
+   "blurb": "Beam search (width 8, branch 4) guided by the trained Q-network, solving a schedule the policy has never seen.",
+   "file": "data/solve-cockpit-beam.json",
+   "crew_class": "cockpit",
+   "algo": "beam",
+   "instance": "instance1#s9078",
+   "steps": 883,
+   "coverage": 0.664
+  },
+  {
+   "id": "solve-cabin-astar",
+   "kind": "solve",
+   "title": "Cabin crew, best-first search",
+   "blurb": "Anytime best-first search (f = realized reward + max-Q), seeded with a greedy dive so it can never do worse than greedy.",
+   "file": "data/solve-cabin-astar.json",
+   "crew_class": "cabin",
+   "algo": "astar",
+   "instance": "instance1#s43667",
+   "steps": 936,
+   "coverage": 0.687
+  },
+  {
+   "id": "train-cockpit",
+   "kind": "training",
+   "title": "Cockpit policy, 500 episodes",
+   "blurb": "Training across 40 perturbed variants of instance1, evaluated every 20 episodes on a disjoint held-out split.",
+   "file": "data/train-cockpit.json",
+   "crew_class": "cockpit",
+   "episodes": 500,
+   "traces": 2
+  },
+  {
+   "id": "train-cabin",
+   "kind": "training",
+   "title": "Cabin policy, 500 episodes",
+   "blurb": "The same architecture and schedule as the cockpit policy; only the duty-limit block in constraints.yaml differs.",
+   "file": "data/train-cabin.json",
+   "crew_class": "cabin",
+   "episodes": 500,
+   "traces": 2
+  }
+ ]
+}
