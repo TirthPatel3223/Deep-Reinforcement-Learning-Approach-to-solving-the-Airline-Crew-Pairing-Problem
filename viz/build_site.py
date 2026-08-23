@@ -24,23 +24,8 @@ RUNS = REPO / "runs"
 SITE = Path(__file__).resolve().parent / "site"
 
 # Which recordings ship with the site. `run` names a directory under runs/.
+# Order matters: the page opens on the first entry, so training leads.
 SHOWS = [
-    {
-        "id": "solve-cockpit-beam",
-        "kind": "solve",
-        "run": "solve-beam-cockpit-s9078",
-        "title": "Cockpit crew, beam search",
-        "blurb": "Beam search (width 8, branch 4) guided by the trained Q-network, "
-                 "solving a schedule the policy has never seen.",
-    },
-    {
-        "id": "solve-cabin-astar",
-        "kind": "solve",
-        "run": "solve-astar-cabin-s43667",
-        "title": "Cabin crew, best-first search",
-        "blurb": "Anytime best-first search (f = realized reward + max-Q), seeded "
-                 "with a greedy dive so it can never do worse than greedy.",
-    },
     {
         "id": "train-cockpit",
         "kind": "training",
@@ -56,6 +41,22 @@ SHOWS = [
         "title": "Cabin policy, 500 episodes",
         "blurb": "The same architecture and schedule as the cockpit policy; only "
                  "the duty-limit block in constraints.yaml differs.",
+    },
+    {
+        "id": "solve-cockpit-beam",
+        "kind": "solve",
+        "run": "solve-beam-cockpit-s9078",
+        "title": "Cockpit crew, beam search",
+        "blurb": "Beam search (width 8, branch 4) guided by the trained Q-network, "
+                 "solving a schedule the policy has never seen.",
+    },
+    {
+        "id": "solve-cabin-astar",
+        "kind": "solve",
+        "run": "solve-astar-cabin-s43667",
+        "title": "Cabin crew, best-first search",
+        "blurb": "Anytime best-first search (f = realized reward + max-Q), seeded "
+                 "with a greedy dive so it can never do worse than greedy.",
     },
 ]
 

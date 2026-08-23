@@ -1,6 +1,26 @@
 {
  "shows": [
   {
+   "id": "train-cockpit",
+   "kind": "training",
+   "title": "Cockpit policy, 500 episodes",
+   "blurb": "Training across 40 perturbed variants of instance1, evaluated every 20 episodes on a disjoint held-out split.",
+   "file": "data/train-cockpit.json",
+   "crew_class": "cockpit",
+   "episodes": 500,
+   "traces": 2
+  },
+  {
+   "id": "train-cabin",
+   "kind": "training",
+   "title": "Cabin policy, 500 episodes",
+   "blurb": "The same architecture and schedule as the cockpit policy; only the duty-limit block in constraints.yaml differs.",
+   "file": "data/train-cabin.json",
+   "crew_class": "cabin",
+   "episodes": 500,
+   "traces": 2
+  },
+  {
    "id": "solve-cockpit-beam",
    "kind": "solve",
    "title": "Cockpit crew, beam search",
@@ -23,26 +43,6 @@
    "instance": "instance1#s43667",
    "steps": 936,
    "coverage": 0.687
-  },
-  {
-   "id": "train-cockpit",
-   "kind": "training",
-   "title": "Cockpit policy, 500 episodes",
-   "blurb": "Training across 40 perturbed variants of instance1, evaluated every 20 episodes on a disjoint held-out split.",
-   "file": "data/train-cockpit.json",
-   "crew_class": "cockpit",
-   "episodes": 500,
-   "traces": 2
-  },
-  {
-   "id": "train-cabin",
-   "kind": "training",
-   "title": "Cabin policy, 500 episodes",
-   "blurb": "The same architecture and schedule as the cockpit policy; only the duty-limit block in constraints.yaml differs.",
-   "file": "data/train-cabin.json",
-   "crew_class": "cabin",
-   "episodes": 500,
-   "traces": 2
   }
  ]
 }

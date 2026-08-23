@@ -17,6 +17,8 @@
   --st-serious: #ec835a;   /* critical connection */
   --st-critical: #d03b3b;  /* NCC / strand */
   --st-good: #0ca30c;
+  --callout: #c2410c;        /* orange, stepped for 4.9:1 on the light surface */
+  --callout-bg: rgba(194, 65, 12, 0.06);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -33,6 +35,8 @@
     --s3: #c98500;
     --s5: #9085e9;
     --s6: #e66767;
+    --callout: #eb6834;      /* 6.1:1 on the dark surface */
+    --callout-bg: rgba(235, 104, 52, 0.10);
   }
 }
 
@@ -60,8 +64,14 @@ header .spacer { flex: 1; }
 }
 #intro p { margin: 0 0 8px; }
 #intro b { color: var(--ink); font-weight: 600; }
+#intro .howto {
+  color: var(--callout); background: var(--callout-bg);
+  border-left: 3px solid var(--callout);
+  padding: 8px 12px; border-radius: 0 6px 6px 0;
+}
+#intro .howto b { color: var(--callout); font-weight: 650; }
 #intro .note {
-  border-left: 3px solid var(--s3); padding-left: 10px; color: var(--ink-2);
+  border-left: 3px solid var(--axis); padding-left: 10px; color: var(--ink-2);
 }
 
 #picker {
@@ -118,6 +128,16 @@ main {
 /* one recording kind at a time */
 body[data-kind="solve"] #charts { display: none; }
 body[data-kind="training"] #decision-panel { display: none; }
+
+/* The agent-decision text changes height on every step (one to three
+   alternatives, each able to wrap). Let that panel take all the slack in the
+   column so the panels under it stay pinned to the bottom instead of being
+   shoved up and down as the solve plays. */
+body[data-kind="solve"] #decision-panel {
+  flex: 1 1 auto; min-height: 132px; overflow: auto;
+}
+body[data-kind="training"] #charts { margin-bottom: auto; }
+#flight-panel { min-height: 132px; }
 
 #side-bottom { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
 .counters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }

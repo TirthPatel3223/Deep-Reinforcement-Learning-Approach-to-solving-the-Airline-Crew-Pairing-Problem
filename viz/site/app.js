@@ -443,7 +443,10 @@ async function loadShow(id) {
   play(false);
   const entry = state.shows.find(s => s.id === id) || state.shows[0];
   $("show-blurb").textContent = entry.blurb || "";
-  const res = await fetch(entry.file, { cache: "force-cache" });
+  // Default caching, not force-cache: the host serves ETags, so a revisit
+  // revalidates cheaply and a redeployed recording is picked up instead of a
+  // stale copy being served forever.
+  const res = await fetch(entry.file);
   if (!res.ok) { $("show-blurb").textContent = `could not load ${entry.file}`; return; }
   state.data = await res.json();
   state.kind = state.data.kind;
@@ -454,15 +457,10 @@ async function loadShow(id) {
   $("counters-title").textContent = state.kind === "solve" ? "Solution so far" : "Episode totals";
   refreshTraceSelect();
   buildTrace();
-  if (state.kind === "solve") {
-    // a solve recording is the point of the page: start it building on its own
-    setCursor(0);
-    play(true);
-  } else {
-    setCursor(state.trace.events.length);   // training traces open finished
-    redrawCharts();
-    updateDecision(null);
-  }
+  // Every recording opens finished, with the whole month already drawn; Play
+  // rewinds to the first decision and replays it (see play()).
+  setCursor(state.trace.events.length);
+  if (state.kind === "training") redrawCharts(); else updateDecision(null);
 }
 
 async function init() {

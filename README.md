@@ -454,15 +454,16 @@ was recorded offline and baked in. Four recordings ship with it:
 
 | Recording | What it is |
 |---|---|
+| Cockpit policy, 500 episodes | The training run behind the cockpit numbers, with its best and final episode traces (the page opens here) |
+| Cabin policy, 500 episodes | The same for the cabin policy |
 | Cockpit crew, beam search | A recorded solve of an unseen instance, 883 decisions, final coverage 0.664 |
 | Cabin crew, best-first search | A recorded solve of an unseen instance, 936 decisions, final coverage 0.687 |
-| Cockpit policy, 500 episodes | The training run behind the cockpit numbers, with its best and final episode traces |
-| Cabin policy, 500 episodes | The same for the cabin policy |
 
-A solve recording starts playing on load and can be paused, scrubbed, stepped with the arrow
-keys, or skipped to the finished solution. As it plays, the panels show the agent's top actions
-by Q-value at that step, the running counters, per-base credit, and the reward breakdown of the
-step just taken. Clicking any connection in the network opens the flight: route, times, block
+The page opens on a training run, showing the finished month with every connection already
+drawn; Play rewinds to the first decision and replays the construction, and it can be paused,
+scrubbed, stepped with the arrow keys, or skipped back to the finished solution. As a solve
+replays, the panels show the agent's top actions by Q-value at that step, the running counters,
+per-base credit, and the reward breakdown of the step just taken. Clicking any connection in the network opens the flight: route, times, block
 time, the pairing that operates it, how it joined, and any deadhead riders. Training recordings
 swap the decision panel for the coverage, reward, reward-component and loss/epsilon charts.
 
